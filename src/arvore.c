@@ -113,60 +113,42 @@ NoArvore* removerNo(NoArvore* raiz, int codigo) {
     }
 
     if (codigo < raiz->livro->codigo) {
-
-        raiz->esquerda =
-            removerNo(raiz->esquerda, codigo);
+        raiz->esquerda = removerNo(raiz->esquerda, codigo);
     }
 
     else if (codigo > raiz->livro->codigo) {
-
-        raiz->direita =
-            removerNo(raiz->direita, codigo);
+        raiz->direita = removerNo(raiz->direita, codigo);
     }
 
     else {
 
-        if (raiz->esquerda == NULL &&
-            raiz->direita == NULL) {
-
+        if (raiz->esquerda == NULL && raiz->direita == NULL) {
             free(raiz);
-
             return NULL;
         }
 
-
         if (raiz->esquerda == NULL) {
-
-            NoArvore* temp =
-                raiz->direita;
-
+            NoArvore* temp = raiz->direita;
             free(raiz);
-
             return temp;
         }
-
 
         if (raiz->direita == NULL) {
-
-            NoArvore* temp =
-                raiz->esquerda;
-
+            NoArvore* temp = raiz->esquerda;
             free(raiz);
-
             return temp;
         }
-        NoArvore* sucessor =
-            menorNo(raiz->direita);
 
-        raiz->livro =
-            sucessor->livro;
+        NoArvore* sucessor = menorNo(raiz->direita);
 
-        raiz->direita =
-            removerNo(
-                raiz->direita,
-                sucessor->livro->codigo
-            );
+        *(raiz->livro) = *(sucessor->livro);
+
+        raiz->direita = removerNo(
+            raiz->direita,
+            sucessor->livro->codigo
+        );
     }
+
     return raiz;
 }
 
