@@ -20,5 +20,6 @@ void listarLivrosPreOrdem(Arvore* arvore);
 void listarLivrosPosOrdem(Arvore* arvore);
 int contarLivros(Arvore* arvore);
 int calcularAlturaArvore(Arvore* arvore);
+void removerLivroArvore(Arvore* arvore, int codigo);
 
 #endif

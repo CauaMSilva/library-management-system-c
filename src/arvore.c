@@ -9,6 +9,8 @@ void preOrdem(NoArvore* raiz);
 void posOrdem(NoArvore* raiz);
 int contarNos(NoArvore* raiz);
 int calcularAltura(NoArvore* raiz);
+NoArvore* removerNo(NoArvore* raiz, int codigo);
+NoArvore* menorNo(NoArvore* raiz);
 
 Arvore* criarArvore() {
     Arvore* arvore = (Arvore*) malloc(sizeof(Arvore));
@@ -86,6 +88,86 @@ Livro* buscarNo(NoArvore* raiz, int codigo) {
     }
 
     return buscarNo(raiz->direita, codigo);
+}
+
+NoArvore* menorNo(NoArvore* raiz) {
+    while (raiz != NULL &&
+           raiz->esquerda != NULL) {
+
+        raiz = raiz->esquerda;
+    }
+    return raiz;
+}
+
+void removerLivroArvore(Arvore* arvore, int codigo) {
+    if (arvore == NULL) {
+        return;
+    }
+    arvore->raiz =
+        removerNo(arvore->raiz, codigo);
+}
+
+NoArvore* removerNo(NoArvore* raiz, int codigo) {
+    if (raiz == NULL) {
+        return NULL;
+    }
+
+    if (codigo < raiz->livro->codigo) {
+
+        raiz->esquerda =
+            removerNo(raiz->esquerda, codigo);
+    }
+
+    else if (codigo > raiz->livro->codigo) {
+
+        raiz->direita =
+            removerNo(raiz->direita, codigo);
+    }
+
+    else {
+
+        if (raiz->esquerda == NULL &&
+            raiz->direita == NULL) {
+
+            free(raiz);
+
+            return NULL;
+        }
+
+
+        if (raiz->esquerda == NULL) {
+
+            NoArvore* temp =
+                raiz->direita;
+
+            free(raiz);
+
+            return temp;
+        }
+
+
+        if (raiz->direita == NULL) {
+
+            NoArvore* temp =
+                raiz->esquerda;
+
+            free(raiz);
+
+            return temp;
+        }
+        NoArvore* sucessor =
+            menorNo(raiz->direita);
+
+        raiz->livro =
+            sucessor->livro;
+
+        raiz->direita =
+            removerNo(
+                raiz->direita,
+                sucessor->livro->codigo
+            );
+    }
+    return raiz;
 }
 
 void listarLivrosEmOrdem(Arvore* arvore) {
