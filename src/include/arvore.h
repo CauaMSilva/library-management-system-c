@@ -4,6 +4,7 @@
 
 typedef struct NoArvore { 
     Livro* livro;
+    int altura;
     struct NoArvore* esquerda;
     struct NoArvore* direita;
 } NoArvore;

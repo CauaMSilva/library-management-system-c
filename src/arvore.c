@@ -11,6 +11,15 @@ int contarNos(NoArvore* raiz);
 int calcularAltura(NoArvore* raiz);
 NoArvore* removerNo(NoArvore* raiz, int codigo);
 NoArvore* menorNo(NoArvore* raiz);
+int alturaNo(NoArvore* no);
+int maximo(int a, int b);
+
+int fatorBalanceamento(NoArvore* no);
+
+NoArvore* rotacaoDireita(NoArvore* y);
+NoArvore* rotacaoEsquerda(NoArvore* x);
+
+NoArvore* balancear(NoArvore* no);
 
 Arvore* criarArvore() {
     Arvore* arvore = (Arvore*) malloc(sizeof(Arvore));
@@ -36,6 +45,7 @@ NoArvore* criarNo(Livro* livro) {
     novo->livro = livro;
     novo->esquerda = NULL;
     novo->direita = NULL;
+    novo->altura = 0;
 
     return novo;
 }
@@ -55,13 +65,28 @@ NoArvore* inserirNo(NoArvore* raiz, Livro* livro) {
     }
 
     if (livro->codigo < raiz->livro->codigo) {
-        raiz->esquerda = inserirNo(raiz->esquerda, livro);
-    }
-    else if (livro->codigo > raiz->livro->codigo) {
-        raiz->direita = inserirNo(raiz->direita, livro);
+
+        raiz->esquerda =
+            inserirNo(raiz->esquerda, livro);
     }
 
-    return raiz;
+    else if (livro->codigo > raiz->livro->codigo) {
+
+        raiz->direita =
+            inserirNo(raiz->direita, livro);
+    }
+
+    else {
+        return raiz;
+    }
+
+    raiz->altura =
+        1 + maximo(
+            alturaNo(raiz->esquerda),
+            alturaNo(raiz->direita)
+        );
+
+    return balancear(raiz);
 }
 
 Livro* buscarLivroArvore(Arvore* arvore, int codigo) {
@@ -115,13 +140,10 @@ NoArvore* removerNo(NoArvore* raiz, int codigo) {
     if (codigo < raiz->livro->codigo) {
         raiz->esquerda = removerNo(raiz->esquerda, codigo);
     }
-
     else if (codigo > raiz->livro->codigo) {
         raiz->direita = removerNo(raiz->direita, codigo);
     }
-
     else {
-
         if (raiz->esquerda == NULL && raiz->direita == NULL) {
             free(raiz);
             return NULL;
@@ -140,16 +162,22 @@ NoArvore* removerNo(NoArvore* raiz, int codigo) {
         }
 
         NoArvore* sucessor = menorNo(raiz->direita);
-
-        *(raiz->livro) = *(sucessor->livro);
-
-        raiz->direita = removerNo(
-            raiz->direita,
-            sucessor->livro->codigo
-        );
+        int codigoSucessor = sucessor->livro->codigo;
+        
+        raiz->livro = sucessor->livro;
+        raiz->direita = removerNo(raiz->direita, codigoSucessor);
     }
 
-    return raiz;
+    if (raiz == NULL) {
+        return NULL;
+    }
+
+    raiz->altura = 1 + maximo(
+        alturaNo(raiz->esquerda),
+        alturaNo(raiz->direita)
+    );
+
+    return balancear(raiz);
 }
 
 void listarLivrosEmOrdem(Arvore* arvore) {
@@ -252,17 +280,114 @@ int calcularAlturaArvore(Arvore* arvore) {
 }
 
 int calcularAltura(NoArvore* raiz) {
-
     if (raiz == NULL) {
         return -1;
     }
+    return raiz->altura;
+}
+int alturaNo(NoArvore* no) {
 
-    int alturaEsquerda = calcularAltura(raiz->esquerda);
-    int alturaDireita = calcularAltura(raiz->direita);
-
-    if (alturaEsquerda > alturaDireita) {
-        return alturaEsquerda + 1;
+    if (no == NULL) {
+        return -1;
     }
 
-    return alturaDireita + 1;
+    return no->altura;
+}
+
+int maximo(int a, int b) {
+
+    if (a > b) {
+        return a;
+    }
+
+    return b;
+}
+
+int fatorBalanceamento(NoArvore* no) {
+
+    if (no == NULL) {
+        return 0;
+    }
+
+    return alturaNo(no->esquerda)
+         - alturaNo(no->direita);
+}
+
+NoArvore* rotacaoDireita(NoArvore* y) {
+
+    NoArvore* x = y->esquerda;
+    NoArvore* t2 = x->direita;
+
+    x->direita = y;
+    y->esquerda = t2;
+
+    y->altura = 1 + maximo(
+        alturaNo(y->esquerda),
+        alturaNo(y->direita)
+    );
+
+    x->altura = 1 + maximo(
+        alturaNo(x->esquerda),
+        alturaNo(x->direita)
+    );
+
+    return x;
+}
+
+NoArvore* rotacaoEsquerda(NoArvore* x) {
+
+    NoArvore* y = x->direita;
+    NoArvore* t2 = y->esquerda;
+
+    y->esquerda = x;
+    x->direita = t2;
+
+    x->altura = 1 + maximo(
+        alturaNo(x->esquerda),
+        alturaNo(x->direita)
+    );
+
+    y->altura = 1 + maximo(
+        alturaNo(y->esquerda),
+        alturaNo(y->direita)
+    );
+
+    return y;
+}
+
+NoArvore* balancear(NoArvore* no) {
+
+    int fb = fatorBalanceamento(no);
+
+    if (fb > 1 &&
+        fatorBalanceamento(no->esquerda) >= 0) {
+
+        return rotacaoDireita(no);
+    }
+
+    if (fb > 1 &&
+        fatorBalanceamento(no->esquerda) < 0) {
+
+        no->esquerda =
+            rotacaoEsquerda(no->esquerda);
+
+        return rotacaoDireita(no);
+    }
+
+    if (fb < -1 &&
+        fatorBalanceamento(no->direita) <= 0) {
+
+        return rotacaoEsquerda(no);
+    }
+
+    if (fb < -1 &&
+        fatorBalanceamento(no->direita) > 0) {
+
+        no->direita =
+            rotacaoDireita(no->direita);
+
+        return rotacaoEsquerda(no);
+    }
+
+    return no;
 }
