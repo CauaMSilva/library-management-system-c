@@ -255,6 +255,8 @@ void telaRealizarEmprestimo(Arvore* arvore, Fila* fila, Lista* lista) {
 void telaDevolverLivro(Arvore* arvore, Fila* fila, Lista* lista) {
     if (arvore -> raiz == NULL) {
         printf("Nenhum livro cadastrado.\n");
+    } else if (lista->inicio == NULL) {
+        printf("Nenhum emprestimo realizado.");
     } else {
         int codigo;
         printf("\nDigite o código do livro para devolução: ");
