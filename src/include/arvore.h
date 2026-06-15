@@ -4,6 +4,7 @@
 
 typedef struct NoArvore { 
     Livro* livro;
+    int altura;
     struct NoArvore* esquerda;
     struct NoArvore* direita;
 } NoArvore;
@@ -20,5 +21,6 @@ void listarLivrosPreOrdem(Arvore* arvore);
 void listarLivrosPosOrdem(Arvore* arvore);
 int contarLivros(Arvore* arvore);
 int calcularAlturaArvore(Arvore* arvore);
+void removerLivroArvore(Arvore* arvore, int codigo);
 
 #endif
