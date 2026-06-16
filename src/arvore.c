@@ -148,28 +148,43 @@ NoArvore* removerNo(NoArvore* raiz, int codigo) {
         raiz->direita = removerNo(raiz->direita, codigo);
     }
     else {
-        if (raiz->esquerda == NULL && raiz->direita == NULL) {
-            free(raiz);
-            return NULL;
+        // CASO 1 e CASO 2: Nó sem filhos ou com apenas 1 filho
+        if (raiz->esquerda == NULL || raiz->direita == NULL) {
+            NoArvore* temp = raiz->esquerda ? raiz->esquerda : raiz->direita;
+            
+            if (temp == NULL) { 
+                // CASO 1: Nó sem filhos (Folha)
+                temp = raiz;
+                raiz = NULL;
+                // Como não há filhos para herdar o lugar, apagamos o livro e o nó
+                free(temp->livro); 
+                free(temp);        
+            } else {
+                // CASO 2: Nó com 1 filho
+                // Libertar o livro do pai ANTES de herdar os dados do filho
+                free(raiz->livro); 
+                
+                // Copia os ponteiros e o livro do filho para o nó atual
+                *raiz = *temp; 
+                
+                free(temp); 
+            }
         }
+        // CASO 3: Nó com 2 filhos
+        else {
+            NoArvore* sucessor = menorNo(raiz->direita);
+            int codigoSucessor = sucessor->livro->codigo;
+            
+            // CÓPIA PROFUNDA: Mantém-se inalterada (correta)
+            raiz->livro->codigo = sucessor->livro->codigo;
+            raiz->livro->ano = sucessor->livro->ano;
+            raiz->livro->quantidadeTotal = sucessor->livro->quantidadeTotal;
+            raiz->livro->quantidadeDisponivel = sucessor->livro->quantidadeDisponivel;
+            strcpy(raiz->livro->titulo, sucessor->livro->titulo);
+            strcpy(raiz->livro->autor, sucessor->livro->autor);
 
-        if (raiz->esquerda == NULL) {
-            NoArvore* temp = raiz->direita;
-            free(raiz);
-            return temp;
+            raiz->direita = removerNo(raiz->direita, codigoSucessor);
         }
-
-        if (raiz->direita == NULL) {
-            NoArvore* temp = raiz->esquerda;
-            free(raiz);
-            return temp;
-        }
-
-        NoArvore* sucessor = menorNo(raiz->direita);
-        int codigoSucessor = sucessor->livro->codigo;
-        
-        raiz->livro = sucessor->livro;
-        raiz->direita = removerNo(raiz->direita, codigoSucessor);
     }
 
     if (raiz == NULL) {
