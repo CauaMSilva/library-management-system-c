@@ -8,10 +8,10 @@
 #include "include/livro.h"
 
 
-void menu(Arvore* arvore, Fila* fila, Lista* lista);
-void menuLivro(Arvore* arvore, Fila* fila, Lista* lista);
+void menu(Arvore* arvore, Fila* fila, Lista* lista, int* proximoId);
+void menuLivro(Arvore* arvore, Fila* fila, Lista* lista, int* proximoId);
 void limparBuffer();
-void telaCadastrarLivro(Arvore* arvore);
+void telaCadastrarLivro(Arvore* arvore, int* proximoId);
 void telaBuscaLivro(Arvore* arvore);
 void telaRealizarEmprestimo(Arvore* arvore, Fila* fila, Lista* lista);
 void telaDevolverLivro(Arvore* arvore, Fila* fila, Lista* lista);
@@ -22,12 +22,15 @@ int main() {
     Arvore* arvore = criarArvore();
     Fila* fila = criarFila();
     Lista* lista = criarLista();
-    menu(arvore, fila, lista);
+
+    int proximoId = 1;
+
+    menu(arvore, fila, lista, &proximoId);
 
     return 0;
 }
 
-void menu(Arvore* arvore, Fila* fila, Lista* lista) {
+void menu(Arvore* arvore, Fila* fila, Lista* lista, int* proximoId) {
     int opcao;
 
     do {
@@ -53,7 +56,7 @@ void menu(Arvore* arvore, Fila* fila, Lista* lista) {
         switch (opcao)
         {
             case 1:
-                menuLivro(arvore, fila, lista);
+                menuLivro(arvore, fila, lista, proximoId);
                 break;
             case 2:
                 printf("\n--- Fila de Reservas ---\n");
@@ -81,7 +84,7 @@ void menu(Arvore* arvore, Fila* fila, Lista* lista) {
     
 }
 
-void menuLivro(Arvore* arvore, Fila* fila, Lista* lista)
+void menuLivro(Arvore* arvore, Fila* fila, Lista* lista, int* proximoId)
 {
     int opcao;
     do {
@@ -110,7 +113,7 @@ void menuLivro(Arvore* arvore, Fila* fila, Lista* lista)
         switch (opcao)
         {
             case 1:
-                telaCadastrarLivro(arvore);
+                telaCadastrarLivro(arvore, proximoId);
                 break;
             
             case 2:
@@ -147,24 +150,18 @@ void limparBuffer() {
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-void telaCadastrarLivro(Arvore* arvore) {
-    int codigo, ano, qtd;
+void telaCadastrarLivro(Arvore* arvore, int* proximoId) {
+    int ano, qtd;
     char titulo[100], autor[100];
 
     printf("\n--- Cadastro de Novo Livro ---\n");
-    printf("Código: ");
-    while (scanf("%d", &codigo) != 1) {
-        printf("Entrada inválida! Por favor, digite apenas números\n: ");
-        limparBuffer();
-    }
-    limparBuffer();
+    
+    int codigoAuto = *proximoId; 
+    printf("Código do Livro (Gerado Automaticamente): %d\n", codigoAuto);
 
-    if (buscarLivroArvore(arvore, codigo) != NULL) {
-        printf("Erro: Já existe um livro cadastrado com o código %d!\n", codigo);
-        return;
-    }
 
     printf("Título: ");
+    limparBuffer(); // Garante que o buffer do menu não interfira no fgets
     fgets(titulo, sizeof(titulo), stdin);
     titulo[strcspn(titulo, "\n")] = '\0';
 
@@ -186,10 +183,14 @@ void telaCadastrarLivro(Arvore* arvore) {
     }
     limparBuffer();
 
-    Livro* novo = criarLivro(codigo, titulo, autor, ano, qtd);
+    // Cria o livro com o código gerado pelo sistema
+    Livro* novo = criarLivro(codigoAuto, titulo, autor, ano, qtd);
     if (novo != NULL) {
         inserirLivroArvore(arvore, novo);
         printf("Livro cadastrado e inserido na árvore com sucesso!\n");
+        
+        // SÓ INCREMENTA O ID SE O LIVRO FOI ALOCADO COM SUCESSO
+        (*proximoId)++; 
     }
 }
 
