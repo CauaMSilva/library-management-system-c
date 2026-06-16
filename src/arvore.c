@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "include/arvore.h"
 
 NoArvore* inserirNo(NoArvore* raiz, Livro* livro);
