@@ -57,10 +57,10 @@ void listarEmprestimos(Lista* lista) {
     printf("\n====================================\n");
 }
 
-void removerEmprestimo(Lista* lista, Emprestimo emprestimo) {
+int removerEmprestimo(Lista* lista, Emprestimo emprestimo) {
     if (lista == NULL || listaVazia(lista) == 1) {
         printf("Nenhum livro para remover da lista de empréstimos.\n");
-        return;
+        return 0;
     }
 
     NoLista* atual = lista->inicio;
@@ -77,7 +77,7 @@ void removerEmprestimo(Lista* lista, Emprestimo emprestimo) {
 
     if (atual == NULL) {
         printf("Registro de empréstimo não encontrado no histórico.\n");
-        return;
+        return 0;
     }
 
     if (anterior == NULL) {
@@ -88,4 +88,5 @@ void removerEmprestimo(Lista* lista, Emprestimo emprestimo) {
 
     free(atual);
     printf("Registro de empréstimo antigo removido do histórico ativo.\n");
+    return 1;
 }

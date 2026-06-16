@@ -302,32 +302,35 @@ void telaDevolverLivro(Arvore* arvore, Fila* fila, Lista* lista) {
         Emprestimo empDevolucao;
         strcpy(empDevolucao.nomeUsuario, nomeUsuario);
         empDevolucao.codigoLivro = codigo;
-        removerEmprestimo(lista, empDevolucao);
-
-        // 2. Devolve o exemplar ao acervo (aumenta o estoque disponível)
-        devolverExemplar(livro);
-        printf("Exemplar devolvido ao acervo. Quantidade atualizada.\n");
         
-        // 3. Processa o "Giro de Fila" para o próximo da reserva (o seu código atual)
-        int qtdOriginal = fila -> quantidade;
-        int atendeu = 0;
-    
-        for (int i = 0; i < qtdOriginal; i++) {
-            Reserva reservaRemovida = desenfileirarReserva(fila);
-    
-            if (reservaRemovida.codigoLivro == livro -> codigo && atendeu == 0) {       
-                emprestarExemplar(livro);
-                Emprestimo empNovo;
-                strcpy(empNovo.nomeUsuario, reservaRemovida.nomeUsuario);
-                empNovo.codigoLivro = reservaRemovida.codigoLivro;
-                strcpy(empNovo.tituloLivro, livro -> titulo);
-                inserirEmprestimo(lista, empNovo);
-    
-                printf("O usuário %s saiu da fila de espera com o livro %s\n", reservaRemovida.nomeUsuario, livro->titulo);
-                atendeu = 1;
-            } else {
-                enfileirarReserva(fila, reservaRemovida);
+        // 2. Devolve o exemplar ao acervo (aumenta o estoque disponível)
+        if (removerEmprestimo(lista, empDevolucao) == 1) {
+            devolverExemplar(livro);
+            printf("Exemplar devolvido ao acervo. Quantidade atualizada.\n");
+            
+            // 3. Processa o "Giro de Fila" para o próximo da reserva (o seu código atual)
+            int qtdOriginal = fila -> quantidade;
+            int atendeu = 0;
+        
+            for (int i = 0; i < qtdOriginal; i++) {
+                Reserva reservaRemovida = desenfileirarReserva(fila);
+        
+                if (reservaRemovida.codigoLivro == livro -> codigo && atendeu == 0) {       
+                    emprestarExemplar(livro);
+                    Emprestimo empNovo;
+                    strcpy(empNovo.nomeUsuario, reservaRemovida.nomeUsuario);
+                    empNovo.codigoLivro = reservaRemovida.codigoLivro;
+                    strcpy(empNovo.tituloLivro, livro -> titulo);
+                    inserirEmprestimo(lista, empNovo);
+        
+                    printf("O usuário %s saiu da fila de espera com o livro %s\n", reservaRemovida.nomeUsuario, livro->titulo);
+                    atendeu = 1;
+                } else {
+                    enfileirarReserva(fila, reservaRemovida);
+                }
             }
+        } else {
+            printf("Operação de devolução cancelada. Verifique os dados introduzidos.\n");
         }
     }
 }
