@@ -15,6 +15,7 @@ void telaCadastrarLivro(Arvore* arvore, int* proximoId);
 void telaBuscaLivro(Arvore* arvore);
 void telaRealizarEmprestimo(Arvore* arvore, Fila* fila, Lista* lista);
 void telaDevolverLivro(Arvore* arvore, Fila* fila, Lista* lista);
+void telaRemoverLivro(Arvore* arvore);
 
 
 
@@ -99,6 +100,7 @@ void menuLivro(Arvore* arvore, Fila* fila, Lista* lista, int* proximoId)
         printf("5. Listar livros em pos-ordem\n");
         printf("6. Realizar emprestimo de livro\n");
         printf("7. Devolver livro\n");
+        printf("8. Remover livro do acervo\n");
         printf("0. Voltar\n");
         printf("=========================================\n");
         printf("Escolha uma opcao: ");
@@ -136,6 +138,9 @@ void menuLivro(Arvore* arvore, Fila* fila, Lista* lista, int* proximoId)
                 break;
             case 7:
                 telaDevolverLivro(arvore, fila, lista);
+                break;
+            case 8:
+                telaRemoverLivro(arvore);
                 break;
             case 0:
                 break;
@@ -333,4 +338,38 @@ void telaDevolverLivro(Arvore* arvore, Fila* fila, Lista* lista) {
             printf("Operação de devolução cancelada. Verifique os dados introduzidos.\n");
         }
     }
+}
+
+void telaRemoverLivro(Arvore* arvore) {
+    if (arvore->raiz == NULL) {
+        printf("Nenhum livro cadastrado.\n");
+        return;
+    }
+
+    int codigo;
+    printf("\n--- Remover Livro do Acervo ---\n");
+    printf("Digite o código do livro que deseja remover: ");
+    
+    while (scanf("%d", &codigo) != 1) {
+        printf("Entrada inválida! Por favor, digite apenas números: ");
+        limparBuffer();
+    }
+    limparBuffer();
+
+    Livro* livro = buscarLivroArvore(arvore, codigo);
+    if (livro == NULL) {
+        printf("Erro: Livro com código %d não encontrado no acervo.\n", codigo);
+        return;
+    }
+
+    // Regra de Negócio: Impede a remoção se o livro estiver nas mãos de alguém!
+    if (obterQuantidadeDisponivel(livro) < livro->quantidadeTotal) {
+        printf("Operação Negada: O livro '%s' possui exemplares emprestados no momento.\n", livro->titulo);
+        printf("Aguarde a devolução de todos os exemplares antes de o remover do sistema.\n");
+        return;
+    }
+    char tituloLivroRemovido[100];
+    strcpy(tituloLivroRemovido, livro->titulo);
+    removerLivroArvore(arvore, codigo);
+    printf("Sucesso! O livro '%s' e todos os seus dados foram apagados da memória.\n", tituloLivroRemovido);
 }
