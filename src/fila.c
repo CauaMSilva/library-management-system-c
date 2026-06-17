@@ -30,6 +30,7 @@ Fila* criarFila() {
     if (fila != NULL){
         fila -> inicio = NULL;
         fila -> fim = NULL;
+        fila -> quantidade = 0;
     }
     return fila;
 }
